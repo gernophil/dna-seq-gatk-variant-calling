@@ -11,64 +11,107 @@ if "restrict-regions" in config["processing"]:
             "bedextract {wildcards.contig} {input} > {output}"
 
 
-rule call_variants:
+rule picard_replace_read_groups:
     input:
-        bam=get_sample_bams,
-        ref="resources/genome.fasta",
-        idx="resources/genome.dict",
-        known="resources/variation.noiupac.vcf.gz",
-        tbi="resources/variation.noiupac.vcf.gz.tbi",
-        regions=(
-            "results/called/{contig}.regions.bed"
-            if config["processing"].get("restrict-regions")
-            else []
-        ),
+        get_sample_bams,
     output:
-        gvcf=protected("results/called/{sample}.{contig}.g.vcf.gz"),
+        "results/picard/{sample}-{unit}.bam",
+    threads: 1
+    resources:
+        mem_mb=1024,
     log:
-        "logs/gatk/haplotypecaller/{sample}.{contig}.log",
+        "logs/picard/replace_rg/{sample}-{unit}.log",
     params:
-        extra=get_call_variants_params,
+        # Required for GATK
+        extra="--RGLB lib1 --RGPL illumina --RGPU {sample_orig} --RGSM {sample_orig}",
     wrapper:
-        "0.59.0/bio/gatk/haplotypecaller"
+        "v9.19.3/bio/picard/addorreplacereadgroups"
 
 
-rule combine_calls:
+rule sambamba_index_picard_bam:
     input:
-        ref="resources/genome.fasta",
-        gvcfs=expand(
-            "results/called/{sample}.{{contig}}.g.vcf.gz", sample=samples.index
-        ),
+        "results/picard/{sample}-{unit}.bam",
     output:
-        gvcf="results/called/all.{contig}.g.vcf.gz",
+        "results/picard/{sample}-{unit}.bam.bai",
+    threads: 1
     log:
-        "logs/gatk/combinegvcfs.{contig}.log",
-    wrapper:
-        "0.74.0/bio/gatk/combinegvcfs"
-
-
-rule genotype_variants:
-    input:
-        ref="resources/genome.fasta",
-        gvcf="results/called/all.{contig}.g.vcf.gz",
-    output:
-        vcf=temp("results/genotyped/all.{contig}.vcf.gz"),
+        "logs/sambamba/index/{sample}-{unit}.log",
     params:
-        extra=config["params"]["gatk"]["GenotypeGVCFs"],
-    log:
-        "logs/gatk/genotypegvcfs.{contig}.log",
+        extra="",
     wrapper:
-        "0.74.0/bio/gatk/genotypegvcfs"
+        "v6.1.0/bio/sambamba/index"
 
 
-rule merge_variants:
+rule mutect2_call:
     input:
-        vcfs=lambda w: expand(
-            "results/genotyped/all.{contig}.vcf.gz", contig=get_contigs()
-        ),
+        fasta="resources/genome.fasta",
+        fasta_dict="resources/genome.dict",
+        fasta_fai="resources/genome.fasta.fai",
+        map="results/picard/{sample}-{unit}.bam",
+        map_idx="results/picard/{sample}-{unit}.bam.bai",
+        # intervals="<bed_intervals>", # necessary?
     output:
-        vcf="results/genotyped/all.vcf.gz",
+        vcf="results/variant/{sample}-{unit}.vcf",
+        bam="results/variant/{sample}-{unit}.bam",
+        f1r2="results/counts/{sample}-{unit}.f1r2.tar.gz",
+    threads: 1
+    resources:
+        mem_mb=1024,
+    params:
+        extra=" --tumor-sample {sample_orig} ",
     log:
-        "logs/picard/merge-genotyped.log",
+        "logs/mutect/{sample}-{unit}.log",
     wrapper:
-        "0.74.0/bio/picard/mergevcfs"
+        "v9.19.3/bio/gatk/mutect"
+
+
+rule gatk_get_pileup_summaries:
+    input:
+        bam="results/picard/{sample}-{unit}.bam",
+        bai="results/picard/{sample}-{unit}.bam.bai",
+        variants="resources/variation.noiupac.vcf.gz", # or "resources/variation.vcf.gz" ?
+        variants_tbi="resources/variation.noiupac.vcf.gz.tbi", # or "resources/variation.vcf.gz.tbi" ?
+        # intervals="<bed_intervals>", # necessary?
+    output:
+        temp("results/summaries/{sample}-{unit}.table"),
+    threads: 1
+    resources:
+        mem_mb=1024,
+    params:
+        extra="",
+    log:
+        "logs/summary/{sample}-{unit}.log",
+    wrapper:
+        "v9.19.3/bio/gatk/getpileupsummaries"
+
+
+rule gatk_calculate_contamination:
+    input:
+        tumor="results/summaries/{sample}-{unit}.table",
+    output:
+        temp("results/contamination/{sample}-{unit}.pileups.table"),
+    threads: 1
+    resources:
+        mem_mb=1024,
+    log:
+        "logs/contamination/{sample}-{unit}.log",
+    params:
+        extra="",
+    wrapper:
+        "v9.19.3/bio/gatk/calculatecontamination"
+
+
+rule gatk_learn_read_orientation_model:
+    input:
+        f1r2="results/counts/{sample}-{unit}.f1r2.tar.gz",
+    output:
+        temp("results/artifacts_prior/{sample}-{unit}.tar.gz"),
+    threads: 1
+    resources:
+        mem_mb=1024,
+    params:
+        extra="",
+    log:
+        "logs/learnreadorientationbias/{sample}-{unit}.log",
+    wrapper:
+        "v9.19.3/bio/gatk/learnreadorientationmodel"
