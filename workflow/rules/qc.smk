@@ -7,7 +7,7 @@ rule fastqc:
     log:
         "logs/fastqc/{sample}-{unit}.log",
     wrapper:
-        "0.74.0/bio/fastqc"
+        "v9.19.3/bio/fastqc"
 
 
 rule samtools_stats:
@@ -18,7 +18,7 @@ rule samtools_stats:
     log:
         "logs/samtools-stats/{sample}-{unit}.log",
     wrapper:
-        "0.74.0/bio/samtools/stats"
+        "v9.19.5/bio/samtools/stats"
 
 
 rule multiqc:
@@ -40,4 +40,4 @@ rule multiqc:
     log:
         "logs/multiqc.log",
     wrapper:
-        "0.74.0/bio/multiqc"
+        "v9.19.3/bio/multiqc"
