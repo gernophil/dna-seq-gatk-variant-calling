@@ -31,3 +31,7 @@ scripts/.snakemake*
 !.test/config.yaml
 !report
 !report/*.rst
+config/samples_real.tsv
+config/units_real.tsv
+workflow_profile
+job_slurm.sh

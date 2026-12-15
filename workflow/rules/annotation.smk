@@ -6,12 +6,12 @@ rule annotate_variants:
     output:
         calls=report(
             "results/annotated/{group}.vcf.gz",
-            caption="../report/vcf.rst",
+            caption="../report/{group}.vcf.rst",
             category="Calls",
         ),
         stats=report(
             "results/stats/{group}.stats.html",
-            caption="../report/stats.rst",
+            caption="../report/{group}.stats.rst",
             category="Calls",
         ),
     params:
@@ -20,7 +20,7 @@ rule annotate_variants:
         plugins=config["params"]["vep"]["plugins"],
         extra=config["params"]["vep"]["extra"],
     log:
-        "logs/vep/annotate.log",
+        "logs/vep/{group}.annotate.log",
     threads: 4
     wrapper:
         "v9.16.0/bio/vep/annotate"

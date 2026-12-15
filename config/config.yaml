@@ -31,9 +31,9 @@ processing:
   # region-padding: 100
 
 params:
-  # gatk: from original germline workflow
+  gatk: # from original germline workflow
   #   HaplotypeCaller: ""
-  #   BaseRecalibrator: ""
+    BaseRecalibrator: ""
   #   GenotypeGVCFs: ""
   #   VariantRecalibrator: ""
   picard:

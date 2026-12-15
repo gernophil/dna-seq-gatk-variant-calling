@@ -1,14 +1,13 @@
 include: "rules/common.smk"
 
-units = pd.read_table(config["units"])
-samples = pd.read_table(config["samples"])
 
 ##### Target rules #####
 
 
 rule all:
     input:
-        expand("results/annotated/all.vcf.gz", {sample}.),
+        expand("results/annotated/{group}.vcf.gz",
+               group = units['group']),
         "results/qc/multiqc.html",
 
 

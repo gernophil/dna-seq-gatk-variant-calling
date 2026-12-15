@@ -67,8 +67,8 @@ rule mutect2_call:
 
 rule gatk_get_pileup_summaries:
     input:
-        bam="results/picard/{group}.bam",
-        bai="results/picard/{group}.bam.bai",
+        bam=get_sample_bams,
+        bai=get_sample_bam_bais,
         variants="resources/variation.noiupac.vcf.gz", # or "resources/variation.vcf.gz" ?
         variants_tbi="resources/variation.noiupac.vcf.gz.tbi", # or "resources/variation.vcf.gz.tbi" ?
         # intervals="<bed_intervals>", # necessary?

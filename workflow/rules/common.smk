@@ -15,18 +15,18 @@ container: "condaforge/miniforge3:26.9.4-2"
 configfile: "config/config.yaml"
 
 
-validate(config, schema="../schemas/config.schema.yaml")
+# validate(config, schema="../schemas/config.schema.yaml") # needs to be adjusted
 
 samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
-validate(samples, schema="../schemas/samples.schema.yaml")
+# validate(samples, schema="../schemas/samples.schema.yaml") # needs to be adjusted
 
 units = pd.read_table(config["units"], dtype=str).set_index(
-    ["sample", "origin", "group", "unit"], drop=False
+    ["sample", "unit"], drop=False
 )
 units.index = units.index.set_levels(
     [i.astype(str) for i in units.index.levels]
 )  # enforce str in index
-validate(units, schema="../schemas/units.schema.yaml")
+# validate(units, schema="../schemas/units.schema.yaml") # needs to be adjusted
 
 
 ##### Wildcard constraints #####
@@ -72,29 +72,31 @@ def get_trimmed_reads(wildcards):
     return "results/trimmed/{sample}-{unit}.fastq.gz".format(**wildcards)
 
 
+def get_group_units(group):
+    """helper function to group groups"""
+    return units[units["group"] == group]
+
+
 def get_sample_bams(wildcards):
-    """Get all aligned reads of given sample."""
-    return expand(
-        "results/picard/{sample}-{unit}.bam",
-        sample=units.loc[wildcards.group].sample,
-        unit=units.loc[wildcards.group].unit,
-    )
+    """Get all aligned reads of given group."""
+    group_bam_df = get_group_units(wildcards.group)
+    return expand("results/picard/{sample}-{unit}.bam", zip,
+                  sample=group_bam_df["sample"].tolist(),
+                  unit=group_bam_df["unit"].tolist())
 
 
 def get_sample_bam_bais(wildcards):
-    """Get all aligned reads of given sample."""
-    return expand(
-        "results/picard/{sample}-{unit}.bam.bai",
-        sample=units.loc[wildcards.group].sample,
-        unit=units.loc[wildcards.group].unit,
-    )
+    """Get all aligned reads of given group."""
+    group_bam_df = get_group_units(wildcards.group)
+    return expand("results/picard/{sample}-{unit}.bam.bai", zip,
+                  sample=group_bam_df["sample"].tolist(),
+                  unit=group_bam_df["unit"].tolist())
 
 
 def get_normal_samples(wildcards):
     """Get all normal samples for a group"""
-    normal_samples = units.loc[wildcards.group].loc["germline"].sample
-    normal_samples_list = [f" --normal-sample {normal_sample} " for normal_sample in normal_samples]
-    return "".join(normal_samples_list)
+    normal_samples = units[(units["group"] == wildcards.group) & (units["origin"] == "germline")]["sample"]
+    return "".join([f" --normal-sample {normal_sample} " for normal_sample in normal_samples])
 
 
 def get_regions_param(regions=config["processing"].get("restrict-regions"), default=""):

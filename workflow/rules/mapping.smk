@@ -103,10 +103,10 @@ rule apply_base_quality_recalibration:
 
 rule samtools_index:
     input:
-        "{prefix}.bam",
+        "results/recal/{sample}-{unit}.bam",
     output:
-        "{prefix}.bam.bai",
+        "results/recal/{sample}-{unit}.bam.bai",
     log:
-        "logs/samtools/index/{prefix}.log",
+        "logs/samtools/index/{sample}-{unit}.log",
     wrapper:
         "v9.19.5/bio/samtools/index"

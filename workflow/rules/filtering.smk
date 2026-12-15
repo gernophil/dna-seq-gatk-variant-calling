@@ -4,8 +4,8 @@ rule filter_mutect_calls:
         ref="resources/genome.fasta",
         ref_dict="resources/genome.dict",
         ref_fai="resources/genome.fasta.fai",
-        bam="results/picard/{group}.bam",
-        bam_bai="results/picard/{group}.bam.bai",
+        bam=get_sample_bams,
+        bam_bai=get_sample_bam_bais,
         contamination="results/contamination/{group}.pileups.table",
         f1r2="results/artifacts_prior/{group}.tar.gz",
     output:
