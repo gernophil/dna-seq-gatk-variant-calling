@@ -13,7 +13,7 @@ if "restrict-regions" in config["processing"]:
 
 rule picard_replace_read_groups:
     input:
-        get_sample_bams,
+        "results/recal/{sample}-{unit}.bam",
     output:
         "results/picard/{sample}-{unit}.bam",
     threads: 1
@@ -23,7 +23,7 @@ rule picard_replace_read_groups:
         "logs/picard/replace_rg/{sample}-{unit}.log",
     params:
         # Required for GATK
-        extra="--RGLB lib1 --RGPL illumina --RGPU {sample_orig} --RGSM {sample_orig}",
+        extra="--RGLB lib1 --RGPL illumina --RGPU {sample}-{unit} --RGSM {sample}-{unit}",
     wrapper:
         "v9.19.3/bio/picard/addorreplacereadgroups"
 
@@ -47,54 +47,54 @@ rule mutect2_call:
         fasta="resources/genome.fasta",
         fasta_dict="resources/genome.dict",
         fasta_fai="resources/genome.fasta.fai",
-        map="results/picard/{sample}-{unit}.bam",
-        map_idx="results/picard/{sample}-{unit}.bam.bai",
+        map=get_sample_bams,
+        map_idx=get_sample_bam_bais,
         # intervals="<bed_intervals>", # necessary?
     output:
-        vcf="results/variant/{sample}-{unit}.vcf",
-        bam="results/variant/{sample}-{unit}.bam",
-        f1r2="results/counts/{sample}-{unit}.f1r2.tar.gz",
+        vcf="results/variant/{group}.vcf",
+        bam="results/variant/{group}.bam",
+        f1r2="results/counts/{group}.f1r2.tar.gz",
     threads: 1
     resources:
         mem_mb=1024,
     params:
-        extra=" --tumor-sample {sample_orig} ",
+        extra=get_normal_samples,
     log:
-        "logs/mutect/{sample}-{unit}.log",
+        "logs/mutect/{group}.log",
     wrapper:
         "v9.19.3/bio/gatk/mutect"
 
 
 rule gatk_get_pileup_summaries:
     input:
-        bam="results/picard/{sample}-{unit}.bam",
-        bai="results/picard/{sample}-{unit}.bam.bai",
+        bam="results/picard/{group}.bam",
+        bai="results/picard/{group}.bam.bai",
         variants="resources/variation.noiupac.vcf.gz", # or "resources/variation.vcf.gz" ?
         variants_tbi="resources/variation.noiupac.vcf.gz.tbi", # or "resources/variation.vcf.gz.tbi" ?
         # intervals="<bed_intervals>", # necessary?
     output:
-        temp("results/summaries/{sample}-{unit}.table"),
+        temp("results/summaries/{group}.table"),
     threads: 1
     resources:
         mem_mb=1024,
     params:
         extra="",
     log:
-        "logs/summary/{sample}-{unit}.log",
+        "logs/summary/{group}.log",
     wrapper:
         "v9.19.3/bio/gatk/getpileupsummaries"
 
 
 rule gatk_calculate_contamination:
     input:
-        tumor="results/summaries/{sample}-{unit}.table",
+        tumor="results/summaries/{group}.table",
     output:
-        temp("results/contamination/{sample}-{unit}.pileups.table"),
+        temp("results/contamination/{group}.pileups.table"),
     threads: 1
     resources:
         mem_mb=1024,
     log:
-        "logs/contamination/{sample}-{unit}.log",
+        "logs/contamination/{group}.log",
     params:
         extra="",
     wrapper:
@@ -103,15 +103,15 @@ rule gatk_calculate_contamination:
 
 rule gatk_learn_read_orientation_model:
     input:
-        f1r2="results/counts/{sample}-{unit}.f1r2.tar.gz",
+        f1r2="results/counts/{group}.f1r2.tar.gz",
     output:
-        temp("results/artifacts_prior/{sample}-{unit}.tar.gz"),
+        temp("results/artifacts_prior/{group}.tar.gz"),
     threads: 1
     resources:
         mem_mb=1024,
     params:
         extra="",
     log:
-        "logs/learnreadorientationbias/{sample}-{unit}.log",
+        "logs/learnreadorientationbias/{group}.log",
     wrapper:
         "v9.19.3/bio/gatk/learnreadorientationmodel"

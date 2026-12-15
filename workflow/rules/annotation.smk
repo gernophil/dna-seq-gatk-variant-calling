@@ -1,16 +1,16 @@
 rule annotate_variants:
     input:
-        calls="results/filtered/all.vcf.gz",
+        calls="results/variant/{group}.filtered.vcf.gz",
         cache="resources/vep/cache",
         plugins="resources/vep/plugins",
     output:
         calls=report(
-            "results/annotated/all.vcf.gz",
+            "results/annotated/{group}.vcf.gz",
             caption="../report/vcf.rst",
             category="Calls",
         ),
         stats=report(
-            "results/stats/all.stats.html",
+            "results/stats/{group}.stats.html",
             caption="../report/stats.rst",
             category="Calls",
         ),

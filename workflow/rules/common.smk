@@ -81,10 +81,26 @@ def get_trimmed_reads(wildcards):
 def get_sample_bams(wildcards):
     """Get all aligned reads of given sample."""
     return expand(
-        "results/recal/{sample}-{unit}.bam",
-        sample=wildcards.sample,
-        unit=units.loc[wildcards.sample].unit,
+        "results/picard/{sample}-{unit}.bam",
+        sample=units.loc[wildcards.group].sample,
+        unit=units.loc[wildcards.group].unit,
     )
+
+
+def get_sample_bam_bais(wildcards):
+    """Get all aligned reads of given sample."""
+    return expand(
+        "results/picard/{sample}-{unit}.bam.bai",
+        sample=units.loc[wildcards.group].sample,
+        unit=units.loc[wildcards.group].unit,
+    )
+
+
+def get_normal_samples(wildcards):
+    """Get all normal samples for a group"""
+    normal_samples = units.loc[wildcards.group].loc["germline"].sample
+    normal_samples_list = [f" --normal-sample {normal_sample} " for normal_sample in normal_samples]
+    return "".join(normal_samples_list)
 
 
 def get_regions_param(regions=config["processing"].get("restrict-regions"), default=""):

@@ -1,15 +1,15 @@
 include: "rules/common.smk"
 
+units = pd.read_table(config["units"])
+samples = pd.read_table(config["samples"])
 
 ##### Target rules #####
 
 
 rule all:
     input:
-        "results/annotated/all.vcf.gz",
+        expand("results/annotated/all.vcf.gz", {sample}.),
         "results/qc/multiqc.html",
-        "results/plots/depths.svg",
-        "results/plots/allele-freqs.svg",
 
 
 ##### Modules #####
