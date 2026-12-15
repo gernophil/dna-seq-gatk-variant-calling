@@ -2,13 +2,13 @@ import pandas as pd
 from snakemake.utils import validate
 from snakemake.utils import min_version
 
-min_version("5.18.0")
+# min_version("5.18.0") # needs to be determined
 
 
 report: "../report/workflow.rst"
 
 
-container: "continuumio/miniconda3:4.8.2"
+container: "condaforge/miniforge3:26.9.4-2"
 
 
 ###### Config file and sample sheets #####
@@ -21,7 +21,7 @@ samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
 validate(samples, schema="../schemas/samples.schema.yaml")
 
 units = pd.read_table(config["units"], dtype=str).set_index(
-    ["sample", "unit"], drop=False
+    ["sample", "origin", "group", "unit"], drop=False
 )
 units.index = units.index.set_levels(
     [i.astype(str) for i in units.index.levels]
@@ -38,15 +38,9 @@ wildcard_constraints:
 
 ##### Helper functions #####
 
-# contigs in reference genome
-def get_contigs():
-    with checkpoints.genome_faidx.get().output[0].open() as fai:
-        return pd.read_table(fai, header=None, usecols=[0], squeeze=True, dtype=str)
-
-
 def get_fastq(wildcards):
     """Get fastq files of given sample-unit."""
-    fastqs = units.loc[(wildcards.sample, wildcards.unit), ["fq1", "fq2"]].dropna()
+    fastqs = units.loc[(wildcards.sample, wildcards.unit), ["fq1", "fq2"]].dropna() # does this need to be (wildcards.sample, wildcards.origin, wildcards.group, wildcards.unit)
     if len(fastqs) == 2:
         return {"r1": fastqs.fq1, "r2": fastqs.fq2}
     return {"r1": fastqs.fq1}
@@ -54,7 +48,7 @@ def get_fastq(wildcards):
 
 def is_single_end(sample, unit):
     """Return True if sample-unit is single end."""
-    return pd.isnull(units.loc[(sample, unit), "fq2"])
+    return pd.isnull(units.loc[(sample, unit), "fq2"]) # does this need to be (wildcards.sample, wildcards.origin, wildcards.group, wildcards.unit)
 
 
 def get_read_group(wildcards):
@@ -70,8 +64,8 @@ def get_trimmed_reads(wildcards):
     if not is_single_end(**wildcards):
         # paired-end sample
         return expand(
-            "results/trimmed/{sample}-{unit}.{group}.fastq.gz",
-            group=[1, 2],
+            "results/trimmed/{sample}-{unit}.{end}.fastq.gz",
+            end=[1, 2],
             **wildcards
         )
     # single end sample
@@ -113,15 +107,6 @@ def get_regions_param(regions=config["processing"].get("restrict-regions"), defa
     return default
 
 
-def get_call_variants_params(wildcards, input):
-    return (
-        get_regions_param(
-            regions=input.regions, default="--intervals {}".format(wildcards.contig)
-        )
-        + config["params"]["gatk"]["HaplotypeCaller"]
-    )
-
-
 def get_recal_input(bai=False):
     # case 1: no duplicate removal
     f = "results/mapped/{sample}-{unit}.sorted.bam"
@@ -138,17 +123,3 @@ def get_recal_input(bai=False):
             return []
     else:
         return f
-
-
-def get_snpeff_reference():
-    return "{}.{}".format(config["ref"]["build"], config["ref"]["snpeff_release"])
-
-
-def get_vartype_arg(wildcards):
-    return "--select-type-to-include {}".format(
-        "SNP" if wildcards.vartype == "snvs" else "INDEL"
-    )
-
-
-def get_filter(wildcards):
-    return {"snv-hard-filter": config["filtering"]["hard"][wildcards.vartype]}
