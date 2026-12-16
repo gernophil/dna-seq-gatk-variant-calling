@@ -2,8 +2,8 @@ rule split_multiallelics: # rule added
     input:
         "results/variant/{group}.filtered.vcf.gz",
     output:
-        vcf="results/decomposed/{group}.all.vcf.gz",
-        stats="results/decomposed/{group}.stats.txt"
+        vcf="results/variant/decomposed/{group}.filtered.vcf.gz",
+        stats="results/variant/decomposed/{group}.stats.txt"
     log:
         "logs/vt/{group}.decompose.log"
     conda:
@@ -14,7 +14,7 @@ rule split_multiallelics: # rule added
 
 rule annotate_variants_decomposed:
     input:
-        calls="results/decomposed/{group}.filtered.vcf.gz",
+        calls="results/variant/decomposed/{group}.filtered.vcf.gz",
         cache="resources/vep/cache",
         plugins="resources/vep/plugins",
     output:
