@@ -76,8 +76,8 @@ rule recalibrate_base_qualities:
         "logs/gatk/bqsr/{sample}-{unit}.log",
     params:
         extra=get_regions_param() + config["params"]["gatk"]["BaseRecalibrator"],
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     wrapper:
         "v9.19.3/bio/gatk/baserecalibrator"
 
@@ -95,8 +95,8 @@ rule apply_base_quality_recalibration:
         "logs/gatk/apply-bqsr/{sample}-{unit}.log",
     params:
         extra=get_regions_param(),
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     wrapper:
         "v9.19.5/bio/gatk/applybqsr"
 

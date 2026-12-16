@@ -92,8 +92,8 @@ rule bwa_index:
         multiext("resources/genome.fasta", ".amb", ".ann", ".bwt", ".pac", ".sa"),
     log:
         "logs/bwa_index.log",
-    resources:
-        mem_mb=369000,
+    # resources:
+    #     mem_mb=369000,
     cache: True
     wrapper:
         "v5.10.0/bio/bwa/index"

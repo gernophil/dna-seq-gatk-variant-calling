@@ -17,8 +17,8 @@ rule picard_replace_read_groups:
     output:
         "results/picard/{sample}-{unit}.bam",
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     log:
         "logs/picard/replace_rg/{sample}-{unit}.log",
     params:
@@ -55,8 +55,8 @@ rule mutect2_call:
         bam="results/variant/{group}.bam",
         f1r2="results/counts/{group}.f1r2.tar.gz",
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     params:
         extra=get_normal_samples,
     log:
@@ -75,8 +75,8 @@ rule gatk_get_pileup_summaries:
     output:
         temp("results/summaries/{group}.table"),
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     params:
         extra="",
     log:
@@ -91,8 +91,8 @@ rule gatk_calculate_contamination:
     output:
         temp("results/contamination/{group}.pileups.table"),
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     log:
         "logs/contamination/{group}.log",
     params:
@@ -107,8 +107,8 @@ rule gatk_learn_read_orientation_model:
     output:
         temp("results/artifacts_prior/{group}.tar.gz"),
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     params:
         extra="",
     log:

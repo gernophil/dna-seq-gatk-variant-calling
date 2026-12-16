@@ -12,8 +12,8 @@ rule filter_mutect_calls:
         vcf="results/variant/{group}.filtered.vcf.gz",
         vcf_idx="results/variant/{group}.filtered.vcf.gz.tbi",
     threads: 1
-    resources:
-        mem_mb=1024,
+    # resources:
+    #     mem_mb=1024,
     log:
         "logs/gatk/filter/{group}.log",
     params:

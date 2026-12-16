@@ -6,8 +6,10 @@ include: "rules/common.smk"
 
 rule all:
     input:
-        expand("results/annotated/{group}.vcf.gz",
+        expand("results/annotated/decomposed/{group}.vcf.gz",
                group = units['group']),
+        # expand("results/annotated/{group}.vcf.gz",
+        #        group = units['group']),
         "results/qc/multiqc.html",
 
 

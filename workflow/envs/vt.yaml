@@ -1,0 +1,4 @@
+channels: # added complete yaml file
+  - bioconda
+dependencies:
+  - vt =2015.11.10
