@@ -41,7 +41,7 @@ rule map_reads:
     params:
         index=lambda w, input: os.path.splitext(input.idx[0])[0],
         extra=get_read_group,
-        sort="samtools",
+        sorting="samtools",
         sort_order="coordinate",
     threads: 8
     wrapper:
@@ -50,7 +50,7 @@ rule map_reads:
 
 rule mark_duplicates:
     input:
-        "results/mapped/{sample}-{unit}.sorted.bam",
+        bams="results/mapped/{sample}-{unit}.sorted.bam",
     output:
         bam=temp("results/dedup/{sample}-{unit}.bam"),
         metrics="results/qc/dedup/{sample}-{unit}.metrics.txt",

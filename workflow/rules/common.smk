@@ -96,8 +96,11 @@ def get_sample_bam_bais(wildcards):
 
 def get_normal_samples(wildcards):
     """Get all normal samples for a group"""
-    normal_samples = units[(units["group"] == wildcards.group) & (units["origin"] == "germline")]["sample"]
-    return "".join([f" --normal-sample {normal_sample} " for normal_sample in normal_samples])
+    normal = get_group_units(wildcards.group)
+    normal = normal[normal["origin"] == "germline"]
+    return "".join(
+        f" --normal-sample {sample}-{unit} " for sample, unit in zip(normal["sample"], normal["unit"])
+    )
 
 
 def get_regions_param(regions=config["processing"].get("restrict-regions"), default=""):
