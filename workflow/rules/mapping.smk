@@ -57,7 +57,7 @@ rule mark_duplicates:
     log:
         "logs/picard/dedup/{sample}-{unit}.log",
     params:
-        config["params"]["picard"]["MarkDuplicates"],
+        extra=config["params"]["picard"]["MarkDuplicates"],
     wrapper:
         "v9.19.5/bio/picard/markduplicates"
 

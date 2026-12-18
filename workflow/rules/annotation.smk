@@ -20,12 +20,12 @@ rule annotate_variants_decomposed:
     output:
         calls=report(
             "results/annotated/decomposed/{group}.vcf.gz",
-            caption="../report/decomposed/{group}.vcf.rst",
+            caption="../report/vcf.rst",
             category="Calls",
         ),
         stats=report(
             "results/stats/decomposed/{group}.stats.html",
-            caption="../report/decomposed/{group}.stats.rst",
+            caption="../report/stats.rst",
             category="Calls",
         ),
     params:
@@ -48,12 +48,12 @@ rule annotate_variants:
     output:
         calls=report(
             "results/annotated/{group}.vcf.gz",
-            caption="../report/{group}.vcf.rst",
+            caption="../report/vcf.rst",
             category="Calls",
         ),
         stats=report(
             "results/stats/{group}.stats.html",
-            caption="../report/{group}.stats.rst",
+            caption="../report/stats.rst",
             category="Calls",
         ),
     params:

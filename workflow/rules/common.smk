@@ -33,7 +33,7 @@ units.index = units.index.set_levels(
 wildcard_constraints:
     vartype="snvs|indels",
     sample="|".join(samples.index),
-    unit="|".join(units["unit"]),
+    unit="|".join(units["unit"].unique()),
     group="|".join(units["group"].unique()),
 
 
