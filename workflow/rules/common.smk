@@ -108,5 +108,4 @@ def get_recal_input(bai=False):
     if config["processing"]["remove-duplicates"]:
         # case 2: remove duplicates
         f = "results/dedup/{sample}-{unit}.bam"
-    else:
-        return f
+    return f
