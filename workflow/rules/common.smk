@@ -105,7 +105,7 @@ def get_normal_samples(wildcards):
 def get_recal_input(bai=False):
     # case 1: no duplicate removal
     f = "results/mapped/{sample}-{unit}.sorted.bam"
-    if config["processing"]["remove-duplicates"]:
+    if config["processing"]["mark-duplicates"]:
         # case 2: remove duplicates
         f = "results/dedup/{sample}-{unit}.bam"
     return f

@@ -10,12 +10,12 @@ ref:
   build: GRCh38
 
 processing:
-  remove-duplicates: true
+  mark-duplicates: true
 params:
-  gatk: # from original germline workflow
+  gatk:
     BaseRecalibrator: ""
   picard:
-    MarkDuplicates: "REMOVE_DUPLICATES=true"
+    MarkDuplicates: "REMOVE_DUPLICATES=false"
   trimmomatic:
     pe:
       trimmer:
