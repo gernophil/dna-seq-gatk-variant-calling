@@ -53,11 +53,10 @@ def is_single_end(sample, unit):
 
 
 def get_read_group(wildcards):
-    """Denote sample name and platform in read group."""
-    return r"-R '@RG\tID:{sample}\tSM:{sample}\tPL:{platform}'".format(
-        sample=wildcards.sample,
-        platform=units.loc[(wildcards.sample, wildcards.unit), "platform"],
-    )
+    """Read group for bwa mem, unique per sample-unit."""
+    read_group = f"{wildcards.sample}-{wildcards.unit}"
+    platform = units.loc[(wildcards.sample, wildcards.unit), "platform"]
+    return rf"-R '@RG\tID:{read_group}\tSM:{read_group}\tLB:{read_group}\tPL:{platform}\tPU:{read_group}'"
 
 
 def get_trimmed_reads(wildcards):
@@ -81,7 +80,7 @@ def get_group_units(group):
 def get_sample_bams(wildcards):
     """Get all aligned reads of given group."""
     group_bam_df = get_group_units(wildcards.group)
-    return expand("results/picard/{sample}-{unit}.bam", zip,
+    return expand("results/recal/{sample}-{unit}.bam", zip,
                   sample=group_bam_df["sample"].tolist(),
                   unit=group_bam_df["unit"].tolist())
 
@@ -89,7 +88,7 @@ def get_sample_bams(wildcards):
 def get_sample_bam_bais(wildcards):
     """Get all aligned reads of given group."""
     group_bam_df = get_group_units(wildcards.group)
-    return expand("results/picard/{sample}-{unit}.bam.bai", zip,
+    return expand("results/recal/{sample}-{unit}.bam.bai", zip,
                   sample=group_bam_df["sample"].tolist(),
                   unit=group_bam_df["unit"].tolist())
 

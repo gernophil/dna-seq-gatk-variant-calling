@@ -11,35 +11,35 @@ if "restrict-regions" in config["processing"]:
             "bedextract {wildcards.contig} {input} > {output}"
 
 
-rule picard_replace_read_groups:
-    input:
-        "results/recal/{sample}-{unit}.bam",
-    output:
-        "results/picard/{sample}-{unit}.bam",
-    threads: 1
-    # resources:
-    #     mem_mb=1024,
-    log:
-        "logs/picard/replace_rg/{sample}-{unit}.log",
-    params:
-        # Required for GATK
-        extra="--RGLB lib1 --RGPL illumina --RGPU {sample}-{unit} --RGSM {sample}-{unit}",
-    wrapper:
-        "v9.19.3/bio/picard/addorreplacereadgroups"
+# rule picard_replace_read_groups: # adjust the header directly at rule map_reads
+#     input:
+#         "results/recal/{sample}-{unit}.bam",
+#     output:
+#         "results/picard/{sample}-{unit}.bam",
+#     threads: 1
+#     # resources:
+#     #     mem_mb=1024,
+#     log:
+#         "logs/picard/replace_rg/{sample}-{unit}.log",
+#     params:
+#         # Required for GATK
+#         extra="--RGLB lib1 --RGPL illumina --RGPU {sample}-{unit} --RGSM {sample}-{unit}",
+#     wrapper:
+#         "v9.19.3/bio/picard/addorreplacereadgroups"
 
 
-rule sambamba_index_picard_bam:
-    input:
-        "results/picard/{sample}-{unit}.bam",
-    output:
-        "results/picard/{sample}-{unit}.bam.bai",
-    threads: 1
-    log:
-        "logs/sambamba/index/{sample}-{unit}.log",
-    params:
-        extra="",
-    wrapper:
-        "v6.1.0/bio/sambamba/index"
+# rule sambamba_index_picard_bam:
+#     input:
+#         "results/picard/{sample}-{unit}.bam",
+#     output:
+#         "results/picard/{sample}-{unit}.bam.bai",
+#     threads: 1
+#     log:
+#         "logs/sambamba/index/{sample}-{unit}.log",
+#     params:
+#         extra="",
+#     wrapper:
+#         "v6.1.0/bio/sambamba/index"
 
 
 rule mutect2_call:
