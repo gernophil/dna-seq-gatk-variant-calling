@@ -46,14 +46,10 @@ properties:
   processing:
     type: object
     properties:
-      mark-duplicates:
-        type: boolean
       restrict-regions:
         type: string
       region-padding:
         type: integer
-    required:
-      - mark-duplicates
 
   params:
     type: object
@@ -70,10 +66,7 @@ properties:
           VariantRecalibrator:
             type: string
         required:
-          - HaplotypeCaller
           - BaseRecalibrator
-          - GenotypeGVCFs
-          - VariantRecalibrator
       picard:
         type: object
         properties:

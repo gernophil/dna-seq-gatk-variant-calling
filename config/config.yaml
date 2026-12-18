@@ -9,13 +9,11 @@ ref:
   # genome build
   build: GRCh38
 
-processing:
-  mark-duplicates: true
 params:
   gatk:
     BaseRecalibrator: ""
   picard:
-    MarkDuplicates: "REMOVE_DUPLICATES=false"
+    MarkDuplicates: "--REMOVE_DUPLICATES false"
   trimmomatic:
     pe:
       trimmer:

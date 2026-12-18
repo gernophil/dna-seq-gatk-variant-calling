@@ -64,8 +64,8 @@ rule mark_duplicates:
 
 rule recalibrate_base_qualities:
     input:
-        bam=get_recal_input(),
-        # bai=get_recal_input(bai=True), # only needed, if regions are restricted, which is disabled currently
+        bam="results/dedup/{sample}-{unit}.bam",
+        # bai="results/dedup/{sample}-{unit}.bam.bai", # only needed, if regions are restricted, which is disabled currently
         ref="resources/genome.fasta",
         dict="resources/genome.dict",
         known="resources/variation.noiupac.vcf.gz",
@@ -84,8 +84,8 @@ rule recalibrate_base_qualities:
 
 rule apply_base_quality_recalibration:
     input:
-        bam=get_recal_input(),
-        # bai=get_recal_input(bai=True), # only needed, if regions are restricted, which is disabled currently
+        bam="results/dedup/{sample}-{unit}.bam",
+        # bai="results/dedup/{sample}-{unit}.bam.bai", # only needed, if regions are restricted, which is disabled currently
         ref="resources/genome.fasta",
         dict="resources/genome.dict",
         recal_table="results/recal/{sample}-{unit}.grp",

@@ -100,12 +100,3 @@ def get_normal_samples(wildcards):
     return "".join(
         f" --normal-sample {sample}-{unit} " for sample, unit in zip(normal["sample"], normal["unit"])
     )
-
-
-def get_recal_input(bai=False):
-    # case 1: no duplicate removal
-    f = "results/mapped/{sample}-{unit}.sorted.bam"
-    if config["processing"]["mark-duplicates"]:
-        # case 2: remove duplicates
-        f = "results/dedup/{sample}-{unit}.bam"
-    return f
