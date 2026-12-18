@@ -65,7 +65,7 @@ rule mark_duplicates:
 rule recalibrate_base_qualities:
     input:
         bam=get_recal_input(),
-        bai=get_recal_input(bai=True),
+        # bai=get_recal_input(bai=True), # only needed, if regions are restricted, which is disabled currently
         ref="resources/genome.fasta",
         dict="resources/genome.dict",
         known="resources/variation.noiupac.vcf.gz",
@@ -75,7 +75,7 @@ rule recalibrate_base_qualities:
     log:
         "logs/gatk/bqsr/{sample}-{unit}.log",
     params:
-        extra=get_regions_param() + config["params"]["gatk"]["BaseRecalibrator"],
+        extra=config["params"]["gatk"]["BaseRecalibrator"],
     # resources:
     #     mem_mb=1024,
     wrapper:
@@ -85,7 +85,7 @@ rule recalibrate_base_qualities:
 rule apply_base_quality_recalibration:
     input:
         bam=get_recal_input(),
-        bai=get_recal_input(bai=True),
+        # bai=get_recal_input(bai=True), # only needed, if regions are restricted, which is disabled currently
         ref="resources/genome.fasta",
         dict="resources/genome.dict",
         recal_table="results/recal/{sample}-{unit}.grp",
@@ -94,7 +94,7 @@ rule apply_base_quality_recalibration:
     log:
         "logs/gatk/apply-bqsr/{sample}-{unit}.log",
     params:
-        extra=get_regions_param(),
+        extra="",
     # resources:
     #     mem_mb=1024,
     wrapper:

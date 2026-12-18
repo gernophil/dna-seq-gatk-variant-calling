@@ -102,29 +102,11 @@ def get_normal_samples(wildcards):
     )
 
 
-def get_regions_param(regions=config["processing"].get("restrict-regions"), default=""):
-    if regions:
-        params = "--intervals '{}' ".format(regions)
-        padding = config["processing"].get("region-padding")
-        if padding:
-            params += "--interval-padding {}".format(padding)
-        return params
-    return default
-
-
 def get_recal_input(bai=False):
     # case 1: no duplicate removal
     f = "results/mapped/{sample}-{unit}.sorted.bam"
     if config["processing"]["remove-duplicates"]:
         # case 2: remove duplicates
         f = "results/dedup/{sample}-{unit}.bam"
-    if bai:
-        if config["processing"].get("restrict-regions"):
-            # case 3: need an index because random access is required
-            f += ".bai"
-            return f
-        else:
-            # case 4: no index needed
-            return []
     else:
         return f
