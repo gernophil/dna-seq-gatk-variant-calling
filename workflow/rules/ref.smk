@@ -156,7 +156,7 @@ rule reheader_common_variants:
         vcf="resources/small_exac_common_3.renamed.vcf.gz",
         fai="resources/genome.fasta.fai",
     output:
-        "resources/small_exac_common_3.renamed.reaheadered.vcf.gz",
+        "resources/small_exac_common_3.renamed.reheadered.vcf.gz",
     log:
         "logs/reheader_common_variants.log",
     conda:
@@ -167,9 +167,9 @@ rule reheader_common_variants:
 
 rule tabix_common_variants:
     input:
-        "resources/small_exac_common_3.renamed.vcf.gz",
+        "resources/small_exac_common_3.renamed.reheadered.vcf.gz",
     output:
-        "resources/small_exac_common_3.renamed.vcf.gz.tbi",
+        "resources/small_exac_common_3.renamed.reheadered.vcf.gz.tbi",
     log:
         "logs/tabix/common_variation.log",
     params:

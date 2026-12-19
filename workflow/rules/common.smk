@@ -80,7 +80,7 @@ def get_group_units(group):
 def get_group_of_unit(sample, unit):
     """Return the group a sample-unit belongs to."""
     sample_units = units[(units["sample"] == sample) & (units["unit"] == unit)]
-    if len(sample_units) != 1: # this does not mean one unit per sample, but no duplicated smaple-unit pairs
+    if len(sample_units) != 1: # this does not mean one unit per sample, but no duplicated sample-unit pairs
         raise ValueError(f"expected exactly one row for {sample}-{unit}, found {len(sample_units)}")
     return sample_units["group"].item()
 
