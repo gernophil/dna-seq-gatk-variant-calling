@@ -71,13 +71,13 @@ rule remove_iupac_codes:
         "rbt vcf-fix-iupac-alleles < {input} | bcftools view -Oz > {output}"
 
 
-rule tabix_vcfs:
+rule tabix_known_variants:
     input:
-        "{prefix}.vcf.gz",
+        "resources/variation.noiupac.vcf.gz",
     output:
-        "{prefix}.vcf.gz.tbi",
+        "resources/variation.noiupac.vcf.gz.tbi",
     log:
-        "logs/tabix/variation.log",
+        "logs/tabix/known_variation.log",
     params:
         "-p vcf",
     cache: True
@@ -133,7 +133,7 @@ rule get_common_variants:
     conda:
         "../envs/bcftools.yaml"
     shell:
-        "curl -sSfL {params.url} 2> {log}"
+        "curl -sSfL {params.url} -o {output} 2> {log}"
 
 
 rule rename_common_variants:
@@ -158,8 +158,22 @@ rule reheader_common_variants:
     output:
         "resources/small_exac_common_3.renamed.reaheadered.vcf.gz",
     log:
-        "logs/rename_common_variants.log",
+        "logs/reheader_common_variants.log",
     conda:
         "../envs/bcftools.yaml"
     shell:
         "bcftools reheader --fai {input.fai} -o {output} {input.vcf} 2> {log}"
+
+
+rule tabix_common_variants:
+    input:
+        "resources/small_exac_common_3.renamed.vcf.gz",
+    output:
+        "resources/small_exac_common_3.renamed.vcf.gz.tbi",
+    log:
+        "logs/tabix/common_variation.log",
+    params:
+        "-p vcf",
+    cache: True
+    wrapper:
+        "v9.19.5/bio/tabix/index"
