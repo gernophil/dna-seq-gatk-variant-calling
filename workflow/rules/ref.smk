@@ -36,7 +36,7 @@ rule genome_dict:
         "../envs/samtools.yaml"
     cache: True
     shell:
-        "samtools dict {input} > {output} 2> {log} "
+        "samtools dict {input} > {output} 2> {log}"
 
 
 rule get_known_variation:
@@ -71,11 +71,11 @@ rule remove_iupac_codes:
         "rbt vcf-fix-iupac-alleles < {input} | bcftools view -Oz > {output}"
 
 
-rule tabix_known_variants:
+rule tabix_vcfs:
     input:
-        "resources/variation.noiupac.vcf.gz",
+        "{prefix}.vcf.gz",
     output:
-        "resources/variation.noiupac.vcf.gz.tbi",
+        "{prefix}.vcf.gz.tbi",
     log:
         "logs/tabix/variation.log",
     params:
@@ -121,3 +121,45 @@ rule get_vep_plugins:
         release=config["ref"]["release"],
     wrapper:
         "v9.19.5/bio/vep/plugins"
+
+
+rule get_common_variants:
+    output:
+        vcf="resources/small_exac_common_3.vcf.gz",
+    params:
+        url="https://storage.googleapis.com/gatk-best-practices/somatic-hg38/small_exac_common_3.hg38.vcf.gz", # get this into config
+    log:
+        "logs/curl_common_variants.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "curl -sSfL {params.url} 2> {log}"
+
+
+rule rename_common_variants:
+    input:
+        "resources/small_exac_common_3.vcf.gz",
+    output:
+        "resources/small_exac_common_3.renamed.vcf.gz",
+    params:
+        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+    log:
+        "logs/rename_common_variants.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+
+
+rule reheader_common_variants:
+    input:
+        vcf="resources/small_exac_common_3.renamed.vcf.gz",
+        fai="resources/genome.fasta.fai",
+    output:
+        "resources/small_exac_common_3.renamed.reaheadered.vcf.gz",
+    log:
+        "logs/rename_common_variants.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools reheader --fai {input.fai} -o {output} {input.vcf} 2> {log}"
