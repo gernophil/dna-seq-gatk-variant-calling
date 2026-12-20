@@ -18,7 +18,8 @@ rule mutect2_call:
     # resources:
     #     mem_mb=1024,
     params:
-        extra=lambda w: get_normal_samples(w) + " --genotype-pon-sites",
+        extra=lambda w: get_normal_samples(w) + " --genotype-pon-sites", # only flags pon variants, but keeps them
+        # extra=get_normal_samples, # deletes pon variants
     log:
         "logs/mutect/{group}.log",
     wrapper:
