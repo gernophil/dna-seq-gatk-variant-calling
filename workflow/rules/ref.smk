@@ -183,7 +183,7 @@ rule get_panel_of_normals:
     output:
         vcf="resources/panel_of_normals.vcf.gz",
     params:
-        url=config["ref"]["common"],
+        url=config["ref"]["pon"],
     log:
         "logs/curl_panel_of_normals.log",
     conda:
@@ -239,7 +239,7 @@ rule get_germline_reference:
     output:
         vcf="resources/germline_reference.vcf.gz",
     params:
-        url=config["ref"]["common"],
+        url=config["ref"]["germref"],
     log:
         "logs/curl_germline_reference.log",
     conda:
