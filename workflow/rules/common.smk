@@ -136,3 +136,9 @@ def get_sample_bam_bais(wildcards):
     return expand("results/recal/{sample}-{unit}.bam.bai", zip,
                   sample=group_bam_df["sample"].tolist(),
                   unit=group_bam_df["unit"].tolist())
+
+
+def get_rename_contigs(path=config["ref"]["rename_map"]):
+    """Comma-separated list of the contigs (first column) of the rename map."""
+    with open(path) as rename_map:
+        return ",".join(line.split("\t")[0] for line in rename_map if line.strip())

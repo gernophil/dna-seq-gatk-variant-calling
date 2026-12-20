@@ -142,13 +142,18 @@ rule rename_common_variants:
     output:
         "resources/common_variants.renamed.vcf.gz",
     params:
-        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+        map=config["ref"]["rename_map"],
+        contigs=get_rename_contigs(),
     log:
         "logs/rename_common_variants.log",
     conda:
         "../envs/bcftools.yaml"
     shell:
-        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+        """
+        (bcftools view -t "{params.contigs}" {input} | \
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
+        ) 2> {log}
+        """
 
 
 rule reheader_common_variants:
@@ -198,13 +203,18 @@ rule rename_panel_of_normals:
     output:
         "resources/panel_of_normals.renamed.vcf.gz",
     params:
-        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+        map=config["ref"]["rename_map"],
+        contigs=get_rename_contigs(),
     log:
         "logs/rename_panel_of_normals.log",
     conda:
         "../envs/bcftools.yaml"
     shell:
-        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+        """
+        (bcftools view -t "{params.contigs}" {input} | \
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
+        ) 2> {log}
+        """
 
 
 rule reheader_panel_of_normals:
@@ -254,13 +264,18 @@ rule rename_germline_reference:
     output:
         "resources/germline_reference.renamed.vcf.gz",
     params:
-        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+        map=config["ref"]["rename_map"],
+        contigs=get_rename_contigs(),
     log:
         "logs/rename_germline_reference.log",
     conda:
         "../envs/bcftools.yaml"
     shell:
-        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+        """
+        (bcftools view -t "{params.contigs}" {input} | \
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
+        ) 2> {log}
+        """
 
 
 rule reheader_germline_reference:
