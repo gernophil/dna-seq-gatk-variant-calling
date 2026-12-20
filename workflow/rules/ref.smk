@@ -125,9 +125,9 @@ rule get_vep_plugins:
 
 rule get_common_variants:
     output:
-        vcf="resources/small_exac_common_3.vcf.gz",
+        vcf="resources/common_variants.vcf.gz",
     params:
-        url="https://storage.googleapis.com/gatk-best-practices/somatic-hg38/small_exac_common_3.hg38.vcf.gz", # get this into config
+        url=config["ref"]["common"],
     log:
         "logs/curl_common_variants.log",
     conda:
@@ -138,9 +138,9 @@ rule get_common_variants:
 
 rule rename_common_variants:
     input:
-        "resources/small_exac_common_3.vcf.gz",
+        "resources/common_variants.vcf.gz",
     output:
-        "resources/small_exac_common_3.renamed.vcf.gz",
+        "resources/common_variants.renamed.vcf.gz",
     params:
         map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
     log:
@@ -153,10 +153,10 @@ rule rename_common_variants:
 
 rule reheader_common_variants:
     input:
-        vcf="resources/small_exac_common_3.renamed.vcf.gz",
+        vcf="resources/common_variants.renamed.vcf.gz",
         fai="resources/genome.fasta.fai",
     output:
-        "resources/small_exac_common_3.renamed.reheadered.vcf.gz",
+        "resources/common_variants.renamed.reheadered.vcf.gz",
     log:
         "logs/reheader_common_variants.log",
     conda:
@@ -167,11 +167,123 @@ rule reheader_common_variants:
 
 rule tabix_common_variants:
     input:
-        "resources/small_exac_common_3.renamed.reheadered.vcf.gz",
+        "resources/common_variants.renamed.reheadered.vcf.gz",
     output:
-        "resources/small_exac_common_3.renamed.reheadered.vcf.gz.tbi",
+        "resources/common_variants.renamed.reheadered.vcf.gz.tbi",
     log:
-        "logs/tabix/common_variation.log",
+        "logs/tabix/common_variants.log",
+    params:
+        "-p vcf",
+    cache: True
+    wrapper:
+        "v9.19.5/bio/tabix/index"
+
+
+rule get_panel_of_normals:
+    output:
+        vcf="resources/panel_of_normals.vcf.gz",
+    params:
+        url=config["ref"]["common"],
+    log:
+        "logs/curl_panel_of_normals.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "curl -sSfL {params.url} -o {output} 2> {log}"
+
+
+rule rename_panel_of_normals:
+    input:
+        "resources/panel_of_normals.vcf.gz",
+    output:
+        "resources/panel_of_normals.renamed.vcf.gz",
+    params:
+        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+    log:
+        "logs/rename_panel_of_normals.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+
+
+rule reheader_panel_of_normals:
+    input:
+        vcf="resources/panel_of_normals.renamed.vcf.gz",
+        fai="resources/genome.fasta.fai",
+    output:
+        "resources/panel_of_normals.renamed.reheadered.vcf.gz",
+    log:
+        "logs/reheader_panel_of_normals.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools reheader --fai {input.fai} -o {output} {input.vcf} 2> {log}"
+
+
+rule tabix_panel_of_normals:
+    input:
+        "resources/panel_of_normals.renamed.reheadered.vcf.gz",
+    output:
+        "resources/panel_of_normals.renamed.reheadered.vcf.gz.tbi",
+    log:
+        "logs/tabix/panel_of_normals.log",
+    params:
+        "-p vcf",
+    cache: True
+    wrapper:
+        "v9.19.5/bio/tabix/index"
+
+
+rule get_germline_reference:
+    output:
+        vcf="resources/germline_reference.vcf.gz",
+    params:
+        url=config["ref"]["common"],
+    log:
+        "logs/curl_germline_reference.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "curl -sSfL {params.url} -o {output} 2> {log}"
+
+
+rule rename_germline_reference:
+    input:
+        "resources/germline_reference.vcf.gz",
+    output:
+        "resources/germline_reference.renamed.vcf.gz",
+    params:
+        map="config/rename_map.tsv", # get this into config; only has main chromosomes (no MT)
+    log:
+        "logs/rename_germline_reference.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools annotate --rename-chrs {params.map} -Oz -o {output} {input} 2> {log}"
+
+
+rule reheader_germline_reference:
+    input:
+        vcf="resources/germline_reference.renamed.vcf.gz",
+        fai="resources/genome.fasta.fai",
+    output:
+        "resources/germline_reference.renamed.reheadered.vcf.gz",
+    log:
+        "logs/reheader_germline_reference.log",
+    conda:
+        "../envs/bcftools.yaml"
+    shell:
+        "bcftools reheader --fai {input.fai} -o {output} {input.vcf} 2> {log}"
+
+
+rule tabix_germline_reference:
+    input:
+        "resources/germline_reference.renamed.reheadered.vcf.gz",
+    output:
+        "resources/germline_reference.renamed.reheadered.vcf.gz.tbi",
+    log:
+        "logs/tabix/germline_reference.log",
     params:
         "-p vcf",
     cache: True

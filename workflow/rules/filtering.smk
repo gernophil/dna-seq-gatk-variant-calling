@@ -2,10 +2,10 @@ rule gatk_get_pileup_summaries:
     input:
         bam="results/recal/{sample}-{unit}.bam",
         bai="results/recal/{sample}-{unit}.bam.bai",
-        variants="resources/small_exac_common_3.renamed.reheadered.vcf.gz",
-        variants_tbi="resources/small_exac_common_3.renamed.reheadered.vcf.gz.tbi",
+        variants="resources/common_variants.vcf.gz",
+        variants_tbi="resources/common_variants.vcf.gz.tbi",
         # the common variants also define the sites to look at
-        intervals="resources/small_exac_common_3.renamed.reheadered.vcf.gz",
+        intervals="resources/common_variants.vcf.gz",
     output:
         temp("results/summaries/{sample}-{unit}.table"),
     threads: 1
@@ -25,9 +25,9 @@ rule gatk_get_normal_pileup_summaries:
         bam=lambda w: get_normal_bams(w.group)[0],
         bai=lambda w: [f"{bam}.bai" for bam in get_normal_bams(w.group)],
         other_bams=lambda w: get_normal_bams(w.group)[1:],  # only tracks the dependency, see params
-        variants="resources/small_exac_common_3.renamed.reheadered.vcf.gz",
-        variants_tbi="resources/small_exac_common_3.renamed.reheadered.vcf.gz.tbi",
-        intervals="resources/small_exac_common_3.renamed.reheadered.vcf.gz",
+        variants="resources/common_variants.vcf.gz",
+        variants_tbi="resources/common_variants.vcf.gz.tbi",
+        intervals="resources/common_variants.vcf.gz",
     output:
         temp("results/summaries/{group}.normal.table"),
     params:
