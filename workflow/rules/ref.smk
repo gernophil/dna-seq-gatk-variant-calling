@@ -151,8 +151,7 @@ rule rename_common_variants:
     shell:
         """
         (bcftools view -t "{params.contigs}" {input} | \
-        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
-        ) 2> {log}
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}) 2> {log}
         """
 
 
@@ -212,8 +211,7 @@ rule rename_panel_of_normals:
     shell:
         """
         (bcftools view -t "{params.contigs}" {input} | \
-        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
-        ) 2> {log}
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}) 2> {log}
         """
 
 
@@ -273,8 +271,7 @@ rule rename_germline_reference:
     shell:
         """
         (bcftools view -t "{params.contigs}" {input} | \
-        bcftools annotate --rename-chrs {params.map} -Oz -o {output}
-        ) 2> {log}
+        bcftools annotate --rename-chrs {params.map} -Oz -o {output}) 2> {log}
         """
 
 
