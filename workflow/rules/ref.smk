@@ -125,7 +125,7 @@ rule get_vep_plugins:
 
 rule get_common_variants:
     output:
-        vcf="resources/common_variants.vcf.gz",
+        vcf=temp("resources/common_variants.vcf.gz"),
     params:
         url=config["ref"]["common"],
     log:
@@ -136,11 +136,11 @@ rule get_common_variants:
         "curl -sSfL {params.url} -o {output} 2> {log}"
 
 
-rule rename_common_variants:
+rule filter_rename_common_variants:
     input:
         "resources/common_variants.vcf.gz",
     output:
-        "resources/common_variants.renamed.vcf.gz",
+        temp("resources/common_variants.renamed.vcf.gz"),
     params:
         map=config["ref"]["rename_map"],
         contigs=get_rename_contigs(),
@@ -185,7 +185,7 @@ rule tabix_common_variants:
 
 rule get_panel_of_normals:
     output:
-        vcf="resources/panel_of_normals.vcf.gz",
+        vcf=temp("resources/panel_of_normals.vcf.gz"),
     params:
         url=config["ref"]["pon"],
     log:
@@ -196,11 +196,11 @@ rule get_panel_of_normals:
         "curl -sSfL {params.url} -o {output} 2> {log}"
 
 
-rule rename_panel_of_normals:
+rule filter_rename_panel_of_normals:
     input:
         "resources/panel_of_normals.vcf.gz",
     output:
-        "resources/panel_of_normals.renamed.vcf.gz",
+        temp("resources/panel_of_normals.renamed.vcf.gz"),
     params:
         map=config["ref"]["rename_map"],
         contigs=get_rename_contigs(),
@@ -245,7 +245,7 @@ rule tabix_panel_of_normals:
 
 rule get_germline_reference:
     output:
-        vcf="resources/germline_reference.vcf.gz",
+        vcf=temp("resources/germline_reference.vcf.gz"),
     params:
         url=config["ref"]["germref"],
     log:
@@ -256,11 +256,11 @@ rule get_germline_reference:
         "curl -sSfL {params.url} -o {output} 2> {log}"
 
 
-rule rename_germline_reference:
+rule filter_rename_germline_reference:
     input:
         "resources/germline_reference.vcf.gz",
     output:
-        "resources/germline_reference.renamed.vcf.gz",
+        temp("resources/germline_reference.renamed.vcf.gz"),
     params:
         map=config["ref"]["rename_map"],
         contigs=get_rename_contigs(),
