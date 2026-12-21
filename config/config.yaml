@@ -26,6 +26,7 @@ params:
   picard:
     MarkDuplicates: "--REMOVE_DUPLICATES false"
   trimmomatic:
+    use: false
     pe:
       trimmer:
         # See trimmomatic manual for adding additional options, e.g. for adapter trimming.

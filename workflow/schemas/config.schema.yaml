@@ -24,46 +24,20 @@ properties:
       - build
       - release
 
-  filtering:
-    type: object
-    properties:
-      vqsr:
-        type: boolean
-      hard:
-        type: object
-        properties:
-          snvs:
-            type: string
-          indels:
-            type: string
-        required:
-          - snvs
-          - indels
-    required:
-      - vqsr
-      - hard
-
-  processing:
-    type: object
-    properties:
-      restrict-regions:
-        type: string
-      region-padding:
-        type: integer
-
   params:
     type: object
     properties:
+      trimmomatic:
+        type: object
+        properties:
+          use:
+            type: boolean
+        required:
+          - use
       gatk:
         type: object
         properties:
-          HaplotypeCaller:
-            type: string
           BaseRecalibrator:
-            type: string
-          GenotypeGVCFs:
-            type: string
-          VariantRecalibrator:
             type: string
         required:
           - BaseRecalibrator
@@ -75,6 +49,7 @@ properties:
         required:
           - MarkDuplicates
     required:
+      - trimmomatic
       - gatk
       - picard
 
@@ -82,6 +57,4 @@ required:
   - samples
   - units
   - ref
-  - filtering
-  - processing
   - params

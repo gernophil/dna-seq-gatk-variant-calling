@@ -5,6 +5,12 @@ properties:
   sample:
     type: string
     description: sample name/id the unit has been sequenced from
+  origin:
+    type: string
+    description: germline (normal) or somatic (tumor) samples
+  group:
+    type: string
+    description: samples from the same group (e.g. patient identifier)
   unit:
     type: string
     description: unit id
@@ -19,6 +25,8 @@ properties:
     description: path to second FASTQ file (leave empty in case of single-end)
 required:
   - sample
+  - origin
+  - group
   - unit
   - platform
   - fq1

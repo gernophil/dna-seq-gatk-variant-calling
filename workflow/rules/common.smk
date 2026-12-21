@@ -61,6 +61,8 @@ def get_read_group(wildcards):
 
 def get_trimmed_reads(wildcards):
     """Get trimmed reads of given sample-unit."""
+    if not config["params"]["trimmomatic"]["use"]:
+        return list(get_fastq(wildcards).values())
     if not is_single_end(**wildcards):
         # paired-end sample
         return expand(
