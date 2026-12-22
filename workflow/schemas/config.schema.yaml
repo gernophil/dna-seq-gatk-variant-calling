@@ -19,10 +19,22 @@ properties:
         type: string
       release:
         type: integer
+      common:
+        type: string
+      germref:
+        type: string
+      pon:
+        type: string
+      rename_map:
+        type: string
     required:
       - species
       - build
       - release
+      - common
+      - germref
+      - pon
+      - rename_map
 
   params:
     type: object
@@ -32,8 +44,20 @@ properties:
         properties:
           use:
             type: boolean
+          pe:
+            type: object
+            properties:
+              trimmer:
+                type: string
+          se:
+            type: object
+            properties:
+              trimmer:
+                type: string
         required:
           - use
+          - pe
+          - se
       gatk:
         type: object
         properties:
@@ -48,10 +72,21 @@ properties:
             type: string
         required:
           - MarkDuplicates
+      vep:
+        type: object
+        properties:
+          plugins:
+            type: list
+          extra:
+            type: string
+        required:
+          - plugins
+          - extra
     required:
       - trimmomatic
       - gatk
       - picard
+      - vep
 
 required:
   - samples

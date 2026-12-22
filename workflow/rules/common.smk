@@ -15,10 +15,10 @@ container: "condaforge/miniforge3:26.9.4-2"
 configfile: "config/config.yaml"
 
 
-# validate(config, schema="../schemas/config.schema.yaml") # needs to be adjusted
+validate(config, schema="../schemas/config.schema.yaml")
 
 samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
-# validate(samples, schema="../schemas/samples.schema.yaml") # needs to be adjusted
+validate(samples, schema="../schemas/samples.schema.yaml")
 
 units = pd.read_table(config["units"], dtype=str).set_index(
     ["sample", "unit"], drop=False
@@ -26,7 +26,7 @@ units = pd.read_table(config["units"], dtype=str).set_index(
 units.index = units.index.set_levels(
     [i.astype(str) for i in units.index.levels]
 )  # enforce str in index
-# validate(units, schema="../schemas/units.schema.yaml") # needs to be adjusted
+validate(units, schema="../schemas/units.schema.yaml")
 
 
 ##### Wildcard constraints #####
