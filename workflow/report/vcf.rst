@@ -1,2 +1,2 @@
-Filtered and annotated variant calls as gzipped VCF file.
-Variants that do not pass filters are kept, but marked with a value other than ``PASS`` in ther ``FILTER`` column.
+Annotated variant calls (VEP) as gzipped VCF file, one file per patient group.
+Calls that do not pass the filters are kept and marked in the ``FILTER`` column with the name of the filter (e.g. ``panel_of_normals``, ``contamination``, ``germline`` or ``strand_bias``) instead of ``PASS``.

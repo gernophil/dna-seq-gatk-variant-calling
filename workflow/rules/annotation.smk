@@ -20,7 +20,7 @@ rule annotate_variants_decomposed:
     output:
         calls=report(
             "results/annotated/decomposed/{group}.vcf.gz",
-            caption="../report/vcf.rst",
+            caption="../report/vcf_decomposed.rst",
             category="Calls",
         ),
         stats=report(

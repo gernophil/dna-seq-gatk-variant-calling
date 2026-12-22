@@ -48,12 +48,20 @@ properties:
             type: object
             properties:
               trimmer:
-                type: string
+                type: array
+                items:
+                  type: string
+            required:
+              - trimmer
           se:
             type: object
             properties:
               trimmer:
-                type: string
+                type: array
+                items:
+                  type: string
+            required:
+              - trimmer
         required:
           - use
           - pe
@@ -76,7 +84,9 @@ properties:
         type: object
         properties:
           plugins:
-            type: list
+            type: array
+            items:
+              type: string
           extra:
             type: string
         required:
